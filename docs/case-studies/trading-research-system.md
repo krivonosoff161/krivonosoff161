@@ -1,4 +1,6 @@
-# Case Study: Trading Research System
+# Archived case study: research methodology
+
+Historical example only. It does not describe an active service or a public repository.
 
 ## Problem
 

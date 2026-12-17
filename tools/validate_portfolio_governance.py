@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from urllib.parse import unquote, urlsplit
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +20,7 @@ EXPECTED_LEGACY_SECURITY_PROJECTION_SHA256 = (
     "d960d5a710c152c28ad9837ebd665a476d0fc99562076ff6f1c5f24e73dd0bd6"
 )
 EXPECTED_ECOSYSTEM_ROADMAP_SHA256 = (
-    "263f0b985172579661d60de73da935a311b513213c438d210155c7310938af03"
+    "db1226a1925dcd05a53e6b0c9a6fe5fb7cd50115f9ab15fef69d3ad939bab62e"
 )
 EXPECTED_TRADING_MANIFEST_SHA256 = (
     "de9567921c2df7326f365aa16ad8add50c809c05323c171914a9b3f24d90b52e"
@@ -68,6 +69,7 @@ def validate_governance(value: dict[str, Any]) -> None:
         "repository_owners",
         "source_pins",
         "product_releases",
+        "harness_extras",
         "status_values",
         "authority_values",
         "projection_rules",
@@ -77,9 +79,9 @@ def validate_governance(value: dict[str, Any]) -> None:
         raise GovernanceError("governance root shape drift")
     if value["schema_version"] != "AIPortfolioGovernance.v1":
         raise GovernanceError("unsupported governance schema")
-    if value["governance_version"] != "2026.10.24-v10":
+    if value["governance_version"] != "2026.12.17-v12":
         raise GovernanceError("unexpected governance version")
-    if value["verified_date"] != "2026-10-24" or value["authority"] != "none":
+    if value["verified_date"] != "2026-12-17" or value["authority"] != "none":
         raise GovernanceError("governance date or authority drift")
     if value["lower_level_rule"] != "narrow_only":
         raise GovernanceError("lower-level rules may only narrow governance")
@@ -116,10 +118,10 @@ def validate_governance(value: dict[str, Any]) -> None:
         },
         {
             "repository": "agentic-action-authority",
-            "version": "0.3.0",
+            "version": "0.4.0",
             "status": "published_verified",
-            "source_sha": "f837da0e2eb34fdded3b9981325fc0e770c5ad3f",
-            "evidence": "https://github.com/krivonosoff161/agentic-action-authority/actions/runs/40075923312",
+            "source_sha": "89a031422520a7539d367fbbe9fbf3fde0a36a7b",
+            "evidence": "https://github.com/krivonosoff161/agentic-action-authority/actions/runs/40201452651",
             "scope": "exact_action_approval_product_with_optional_harness_adapter",
             "authority": "none",
         },
@@ -127,6 +129,26 @@ def validate_governance(value: dict[str, Any]) -> None:
     if releases != expected_releases:
         raise GovernanceError("product release evidence or scope drift")
 
+    if value["harness_extras"] != {
+        "transfer": [
+            "agentic-transfer-verifier==0.2.1",
+            "agentic-transfer-verifier-harness-extension==1.0.1"
+        ],
+        "handoff": [
+            "ai-agent-handoff==0.3.0",
+            "ai-agent-handoff-harness-extension==1.0.0"
+        ],
+        "playbooks": [
+            "llm-safety-playbooks==0.1.0"
+        ],
+        "router": [
+            "agentic-llm-router==0.2.1"
+        ],
+        "filter": [
+            "llm-cheap-filter==0.2.0"
+        ]
+    }:
+        raise GovernanceError("companion package drift")
     pins = value["source_pins"]
     security = pins["security"]
     trading = pins["trading"]
@@ -148,6 +170,8 @@ def validate_governance(value: dict[str, Any]) -> None:
         "https://github.com/krivonosoff161/agentic-security-harness"
     ) or security["canonical_roadmap_path"] != "ecosystem/roadmap.yaml":
         raise GovernanceError("Security public roadmap owner drift")
+    if security["harness_baseline"] != "79ae4e4395a016b4a7afc4693e1742ea33a53751":
+        raise GovernanceError("unexpected roadmap revision")
     if security["canonical_roadmap_sha256"] != EXPECTED_ECOSYSTEM_ROADMAP_SHA256:
         raise GovernanceError("Security ecosystem roadmap digest pin drift")
     if security["legacy_projection_sha256"] != EXPECTED_LEGACY_SECURITY_PROJECTION_SHA256:
@@ -204,24 +228,48 @@ def validate_trading_projection(value: dict[str, Any], governance: dict[str, Any
         raise GovernanceError("duplicate Trading capability")
 
 
-def validate_readme_navigation() -> None:
-    text = README.read_text(encoding="utf-8")
-    match = re.search(r"(?ms)^## Start Here\s*$\n(.*?)(?=^## )", text)
-    if match is None:
-        raise GovernanceError("README lacks Start Here")
-    links = re.findall(r"(?m)^- \[[^]]+\]\(([^)]+)\)\s*$", match.group(1))
-    expected = [
-        "docs/current-portfolio-state.md",
-        "docs/security-portfolio.md",
-        "docs/trading-portfolio.md",
-        "docs/portfolio.md",
-    ]
-    if links != expected:
-        raise GovernanceError("Start Here must contain exactly four ordered entry points")
-    if "## Repositories" not in text:
-        raise GovernanceError("README lacks separate repository catalog section")
-    if "agentic-security-harness/blob/main/ecosystem/roadmap.yaml" not in text:
-        raise GovernanceError("README does not point to the public Harness roadmap")
+def validate_readme_navigation(governance: dict[str, Any], text: str) -> None:
+    for dest in (
+        "docs/current-portfolio-state.md", "docs/component-roadmap.md",
+        "docs/portfolio.md", "docs/assets/agent-security.svg",
+    ):
+        if f"]({dest})" not in text:
+            raise GovernanceError(f"missing entry: {dest}")
+    for release in governance["product_releases"]:
+        name, version = release["repository"], release["version"]
+        package = f"https://pypi.org/project/{name}/{version}/"
+        if f"]({package})" not in text:
+            raise GovernanceError(f"package version drift: {name}")
+    harness = governance["product_releases"][0]["version"]
+    if re.findall(r"agentic-security-harness==([\w.-]+)", text) != [harness]:
+        raise GovernanceError("quickstart version drift")
+    if "ash quickstart --out reports/quickstart" not in text:
+        raise GovernanceError("missing quickstart")
+    if "agentic-security-harness/blob/main/docs/ecosystem-roadmap.md" not in text:
+        raise GovernanceError("missing Harness roadmap")
+
+
+def validate_public_target(target: str) -> None:
+    url = urlsplit(unquote(target))
+    parts = url.path.strip("/").lower().split("/")
+    if url.hostname == "github.com" and parts[0] == "krivonosoff161" and len(parts) > 1:
+        if parts[1] not in {
+            "krivonosoff161", "agentic-security-harness", "agentic-action-authority",
+            "agentic-transfer-verifier", "ai-agent-handoff", "llm-safety-playbooks",
+            "llm-router", "llm-cheap-filter",
+        }:
+            raise GovernanceError("non-public or unknown repository")
+
+
+def validate_install_guide(governance: dict[str, Any], text: str) -> None:
+    for extra, coordinates in governance["harness_extras"].items():
+        rows = [line for line in text.splitlines() if line.startswith(f"| `{extra}` |")]
+        if len(rows) != 1 or re.findall(r"`([^`]+==[^`]+)`", rows[0]) != coordinates:
+            raise GovernanceError(f"extra mapping drift: {extra}")
+        for pin in coordinates:
+            name, version = pin.split("==")
+            if f"](https://pypi.org/project/{name}/{version}/)" not in rows[0]:
+                raise GovernanceError(f"package link drift: {name}")
 
 
 def validate_component_manifest() -> None:
@@ -246,11 +294,14 @@ def validate_component_manifest() -> None:
 
 def validate_local_links() -> None:
     markdown_files = [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]
-    link_pattern = re.compile(r"(?<!!)\[[^]]+\]\(([^)]+)\)")
+    link_pattern = re.compile(r"\[[^]]+\]\(([^)]+)\)")
     for path in markdown_files:
         text = path.read_text(encoding="utf-8")
         for target in link_pattern.findall(text):
-            target = target.split("#", 1)[0]
+            validate_public_target(target)
+            target, _, anchor = target.partition("#")
+            if anchor and not target and f"## {anchor.replace('-', ' ')}" not in text.lower():
+                raise GovernanceError(f"unknown local heading: {anchor}")
             if not target or target.startswith(("http://", "https://", "mailto:")):
                 continue
             resolved = (path.parent / target).resolve()
@@ -294,7 +345,10 @@ def validate_all() -> None:
         raise GovernanceError("legacy Security projection grants authority")
     validate_component_manifest()
     validate_trading_projection(load_json(TRADING), governance)
-    validate_readme_navigation()
+    validate_readme_navigation(governance, README.read_text(encoding="utf-8"))
+    validate_install_guide(
+        governance, (ROOT / "docs" / "component-roadmap.md").read_text(encoding="utf-8")
+    )
     validate_local_links()
     validate_public_hygiene()
 

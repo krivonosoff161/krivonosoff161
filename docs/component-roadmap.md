@@ -1,52 +1,49 @@
-# Public profile component roadmap
+# Install the companion packages
 
-Status: generated-source navigation contract  
-Authority: `none`
+[Profile](../README.md) · [Release checks](current-portfolio-state.md) · [Repository directory](portfolio.md)
 
-The canonical public roadmap for the Agentic Security ecosystem is the machine-readable
-[`ecosystem/roadmap.yaml`](https://github.com/krivonosoff161/agentic-security-harness/blob/main/ecosystem/roadmap.yaml)
-in Agentic Security Harness. Its generated human view is
-[`docs/ecosystem-roadmap.md`](https://github.com/krivonosoff161/agentic-security-harness/blob/main/docs/ecosystem-roadmap.md).
+Start with [Harness 1.14.2](https://github.com/krivonosoff161/agentic-security-harness/blob/79ae4e4395a016b4a7afc4693e1742ea33a53751/README.md#quickstart) on Python 3.11.
+Choose only the extras your application needs. For example, to check a handoff:
 
-This profile is a projection and navigation surface. It does not own component status,
-compatibility, claims, release state or authority. Security information shown here must be
-generated from or directly linked to the public Harness contract; repository-local facts
-remain owned by their source repositories.
-
-## Projection flow
-
-```text
-Harness ecosystem/roadmap.yaml
-  + source-owned component.yaml manifests
-  + Harness compatibility contract
-        -> generated public profile summary
-        -> links to component-owned documentation and evidence
+```console
+python -m pip install "agentic-security-harness[handoff,transfer]==1.14.2"
+python -m pip check
 ```
 
-## Preserved history
+| Extra | Packages selected by Harness 1.14.2 |
+| --- | --- |
+| `transfer` | [`agentic-transfer-verifier==0.2.1`](https://pypi.org/project/agentic-transfer-verifier/0.2.1/) and [`agentic-transfer-verifier-harness-extension==1.0.1`](https://pypi.org/project/agentic-transfer-verifier-harness-extension/1.0.1/) |
+| `handoff` | [`ai-agent-handoff==0.3.0`](https://pypi.org/project/ai-agent-handoff/0.3.0/) and [`ai-agent-handoff-harness-extension==1.0.0`](https://pypi.org/project/ai-agent-handoff-harness-extension/1.0.0/) |
+| `playbooks` | [`llm-safety-playbooks==0.1.0`](https://pypi.org/project/llm-safety-playbooks/0.1.0/) |
+| `router` | [`agentic-llm-router==0.2.1`](https://pypi.org/project/agentic-llm-router/0.2.1/) |
+| `filter` | [`llm-cheap-filter==0.2.0`](https://pypi.org/project/llm-cheap-filter/0.2.0/) |
 
-The files `security-portfolio-roadmap-public.yaml` and
-`security-portfolio-roadmap-public.md` are retained as a digest-bound historical R4
-projection. They are no longer the current Security roadmap and must not override the Harness
-ecosystem contract.
+The `all` extra resolves exact companion versions from public PyPI for the five
+rows above. It excludes Action Authority and the separate document-agent extra.
+The router repository is called `llm-router`; its distribution is `agentic-llm-router`.
 
-## Current installation projection
+Installation does not activate an extension. Review its metadata and choose
+whether to bind it in the host. See the [extension guide](https://github.com/krivonosoff161/agentic-security-harness/blob/79ae4e4395a016b4a7afc4693e1742ea33a53751/docs/companion-extensions.md)
+and [component compatibility](https://github.com/krivonosoff161/agentic-security-harness/blob/79ae4e4395a016b4a7afc4693e1742ea33a53751/docs/ecosystem-components.md).
 
-1. Harness `v1.4.0` publishes the extras `transfer`, `handoff`, `playbooks`, `router`,
-   `filter`, and `all`; the router distribution coordinate is `agentic-llm-router`.
-2. Every extra and `all` resolves exact companion versions from public PyPI in a clean
-   environment without editable installs, local paths, Git URLs, or a pre-existing wheelhouse.
-3. Installation does not activate an extension. Metadata inspection, owner approval, and
-   explicit binding remain mandatory and Runtime Guard remains private `contract_only`.
-4. Profile CI rejects source-pin drift, broken links and unknown component identifiers.
-5. Trading governance remains separate and this profile remains authority-free.
+## Approve a file
 
-Exact public coordinates consumed by Harness `1.4.0`:
+For the approval core alone use `agentic-action-authority==0.4.0`.
+The dependency runs in the other direction for the file adapter:
 
-- `transfer`: `agentic-transfer-verifier==0.2.1` and
-  `agentic-transfer-verifier-harness-extension==1.0.1`;
-- `handoff`: `ai-agent-handoff==0.3.0` and
-  `ai-agent-handoff-harness-extension==1.0.0`;
-- `playbooks`: `llm-safety-playbooks==0.1.0`;
-- `router`: `agentic-llm-router==0.2.0`;
-- `filter`: `llm-cheap-filter==0.2.0`.
+```console
+python -m pip install "agentic-action-authority[harness]==0.4.0"
+python -m pip check
+```
+
+That extra installs Harness 1.14.2. The [Agent Framework extra](https://github.com/krivonosoff161/agentic-action-authority/blob/89a031422520a7539d367fbbe9fbf3fde0a36a7b/docs/releases/v0.4.0.md)
+also selects the framework SDK. Neither signs an approval.
+
+## Sources
+
+The [Harness roadmap](https://github.com/krivonosoff161/agentic-security-harness/blob/main/ecosystem/roadmap.yaml)
+owns project sequencing. The [release metadata](https://github.com/krivonosoff161/agentic-security-harness/blob/v1.14.2/pyproject.toml)
+pins the packages above. The older Security documents are retained as a digest-bound historical R4 projection.
+They are no longer the current Security roadmap.
+
+Authority: `none`
