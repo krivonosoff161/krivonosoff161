@@ -1,21 +1,12 @@
-# Security Portfolio
+# Review an agent's behavior
 
-Status: **CURRENT NAVIGATION**
-Verified: 2026-08-30
+[Profile](../README.md) · [Install packages](component-roadmap.md) · [Release history](current-portfolio-state.md)
 
-## Two-hop review path
+1. [Run the offline comparison](https://github.com/krivonosoff161/agentic-security-harness/blob/79ae4e4395a016b4a7afc4693e1742ea33a53751/README.md#quickstart). Pick one scenario and look at the first event where the two traces differ.
+2. [Inspect a sample report](https://github.com/krivonosoff161/agentic-security-harness/blob/79ae4e4395a016b4a7afc4693e1742ea33a53751/docs/showcase/index.md). Check what the test measured before comparing scores.
+3. [Check compatibility](https://github.com/krivonosoff161/agentic-security-harness/blob/79ae4e4395a016b4a7afc4693e1742ea33a53751/docs/ecosystem-components.md). A library, an extension and an approval adapter have different jobs.
+4. [Read the approval example](https://github.com/krivonosoff161/agentic-action-authority/blob/89a031422520a7539d367fbbe9fbf3fde0a36a7b/docs/one-document.md). The host supplies the destination. A model cannot authorize a different one.
 
-1. **State:** [current portfolio state](current-portfolio-state.md).
-2. **Architecture:** [Harness ecosystem components](https://github.com/krivonosoff161/agentic-security-harness/blob/main/docs/ecosystem-components.md).
-3. **Roadmap:** [public Harness ecosystem roadmap](https://github.com/krivonosoff161/agentic-security-harness/blob/main/docs/ecosystem-roadmap.md).
-4. **Evidence:** [Harness current state](https://github.com/krivonosoff161/agentic-security-harness/blob/main/docs/current-state.md) and [evidence showcase](https://github.com/krivonosoff161/agentic-security-harness/blob/main/docs/showcase/index.md).
-5. **Current release:** Harness `v1.4.0` and all passive companion extras are installable
-   from public PyPI and were verified against exact release subjects. Publication does not
-   establish automatic activation, independent effectiveness, or production enforcement.
-   The next Security gate is separately authorized research and independent review.
-6. **Authority:** shadow/advisory only; enforcement, providers, devices, private
-   data, sealed holdouts, release, and deployment remain separate owner gates.
-
-Harness owns the public Security ecosystem roadmap and evidence surface. Runtime Guard owns
-only its private research component. The profile is navigation only and cannot promote either
-claim set. The older local R4 projection is retained as history, not current status.
+The [roadmap](https://github.com/krivonosoff161/agentic-security-harness/blob/main/docs/ecosystem-roadmap.md) describes planned and completed work.
+For changes to the benchmark, see [independent review #199](https://github.com/krivonosoff161/agentic-security-harness/issues/199).
+Send vulnerability reports through the [security policy](https://github.com/krivonosoff161/agentic-security-harness/security/policy).

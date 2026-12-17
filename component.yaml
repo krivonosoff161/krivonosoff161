@@ -5,7 +5,7 @@
   "repository": "https://github.com/krivonosoff161/krivonosoff161",
   "visibility": "public",
   "kind": "profile_projection",
-  "summary": "Public navigation and generated projection surface for the Agentic Security Harness ecosystem and the wider project portfolio.",
+  "summary": "Installation paths, release checks and examples for Agentic Security Harness and its companion projects.",
   "package": {
     "name": null,
     "version": null,
@@ -26,6 +26,7 @@
   "docs": [
     {"path": "README.md", "role": "component-front-door"},
     {"path": "docs/component-roadmap.md", "role": "component-owned"},
+    {"path": "docs/portfolio.md", "role": "component-owned"},
     {"path": "docs/current-portfolio-state.md", "role": "current-snapshot"},
     {"path": "docs/security-portfolio-roadmap-public.yaml", "role": "historical"},
     {"path": "docs/security-portfolio-roadmap-public.md", "role": "historical"}

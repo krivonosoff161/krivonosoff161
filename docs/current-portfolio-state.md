@@ -1,57 +1,33 @@
-# Current AI Portfolio State
+# Releases and checks
 
-Status: **CURRENT**
-Verified: 2026-10-24 for the Action Authority 0.3.0 release. Historical Security
-and Trading projection pins remain unchanged:
-Security public roadmap contract baseline Harness `59bbdd4`; Trading baseline
-`4649647` / `a23588c` pending its own documentation cycle.
+[Profile](../README.md) · [Installation](component-roadmap.md) · [How to read the evidence](security-portfolio.md)
 
-## Security
+Checked 2026-12-17. The source for the public roadmap is Harness `79ae4e4`.
+The release tags below identify the source used to build the packages.
 
-The federated Security ecosystem has one public machine-readable roadmap in
-`agentic-security-harness`. Harness 1.14.2 is published, with its tag source
-`add81efaad40bf4ff9643a415058b6d912ed36ea` and [seven checked release jobs](https://github.com/krivonosoff161/agentic-security-harness/actions/runs/39063673573).
-It is a defensive falsification and evidence lab with a guarded writer.
-[agentic-action-authority](https://github.com/krivonosoff161/agentic-action-authority)
-owns exact-action approval and its optional Harness adapter reuses that writer.
-Action Authority [0.3.0 is published on PyPI](https://pypi.org/project/agentic-action-authority/0.3.0/)
-from tag source `f837da0e2eb34fdded3b9981325fc0e770c5ad3f`. The
-[tag build](https://github.com/krivonosoff161/agentic-action-authority/actions/runs/40075405149),
-[TestPyPI publication](https://github.com/krivonosoff161/agentic-action-authority/actions/runs/40075663863)
-and [PyPI publication](https://github.com/krivonosoff161/agentic-action-authority/actions/runs/40075923312)
-completed; both publication runs passed seven jobs. The tag wheel SHA-256 is
-`0038c35974ef77f4da08a1c778559c09df8fd5194f2260cfcd34d8654d106601`;
-each Windows/Linux lane passed core 33 and Harness 112 checks with zero skips.
-Neither product establishes generic
-containment or the truth of external content. Publication does not establish
-effectiveness, independent review, production enforcement, or operational authority.
-Installing either package or the optional adapter does not approve an action,
-bind an extension, or activate enforcement. An operator must approve the exact
-action separately.
+## Agentic Security Harness
 
-The older Security R4 projection and its companion integration statuses remain
-historical, pinned evidence. They are not a current release inventory.
+Harness 1.14.2 is published on [PyPI](https://pypi.org/project/agentic-security-harness/1.14.2/).
+The [release record](https://github.com/krivonosoff161/agentic-security-harness/blob/79ae4e4395a016b4a7afc4693e1742ea33a53751/docs/releases/v1.14.2.md) ties the distribution to
+`add81efaad40bf4ff9643a415058b6d912ed36ea`.
 
-- [Security Portfolio entry](security-portfolio.md)
-- [Public ecosystem roadmap](https://github.com/krivonosoff161/agentic-security-harness/blob/main/docs/ecosystem-roadmap.md)
+The [original publication workflow](https://github.com/krivonosoff161/agentic-security-harness/actions/runs/39063481449) failed overall:
+Windows could not find the package on the index before execution. The upload had succeeded.
+A [separate read-only run](https://github.com/krivonosoff161/agentic-security-harness/actions/runs/39063673573) passed all seven jobs
+on the same artifacts, including Windows and Linux. It did not rebuild the package.
 
-## Other projects: Trading
+## Agentic Action Authority
 
-Trading development is paused pending hardware. The Trading Portfolio remains
-a public research and paper-observation system. Its
-canonical public-safe manifest belongs to `trading-bot-v2`; `honest-backtest`
-independently tries to falsify candidates. A validator pass means only "not
-rejected by these checks".
+[Version 0.4.0](https://pypi.org/project/agentic-action-authority/0.4.0/) adds an optional
+[Agent Framework adapter](https://github.com/krivonosoff161/agentic-action-authority/blob/89a031422520a7539d367fbbe9fbf3fde0a36a7b/docs/releases/v0.4.0.md).
+The [publication checks](https://github.com/krivonosoff161/agentic-action-authority/actions/runs/40201452651) refer to
+`89a031422520a7539d367fbbe9fbf3fde0a36a7b`.
+The core works without Harness. The optional writer uses Harness 1.14.2
+to create a new UTF-8 file. A different path or different bytes require a new decision.
 
-This profile placement does not change Trading runtime status, its source-owned
-roadmap, or any paper canary gate. Live execution is outside the supported
-portfolio and requires a separate architecture and owner decision.
+## Limits
 
-- [Trading Portfolio entry](trading-portfolio.md)
-- [Machine projection](trading-portfolio-public.yaml)
-
-## Shared boundary
-
-Both lines use AI output as advisory input. Deterministic validators, evidence
-contracts, and explicit owner gates retain decision authority. No document on this
-profile grants operational authority.
+Installing either package or the optional adapter does not approve an action.
+Neither product establishes generic containment or the truth of external content.
+A passing demo describes the supplied scenarios. Independent review and deployment
+decisions are separate. See the [machine-readable record](portfolio-governance.yaml).

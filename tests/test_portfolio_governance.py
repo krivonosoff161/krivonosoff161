@@ -9,6 +9,11 @@ from tools.validate_portfolio_governance import (
     GovernanceError,
     load_json,
     validate_all,
+    validate_public_target,
+    validate_readme_navigation,
+    validate_install_guide,
+    README,
+    ROOT,
     validate_governance,
     validate_trading_projection,
 )
@@ -17,6 +22,34 @@ from tools.validate_portfolio_governance import (
 class PortfolioGovernanceTests(unittest.TestCase):
     def test_repository_state_is_valid(self) -> None:
         validate_all()
+
+    def test_rejects_nonpublic_links(self) -> None:
+        for path in ("hidden-example", "%68idden-example", "unknown-project"):
+            with self.assertRaisesRegex(GovernanceError, "non-public"):
+                validate_public_target(f"https://github.com/krivonosoff161/{path}/issues")
+
+    def test_rejects_stale_roadmap_commit(self) -> None:
+        value = load_json(GOVERNANCE)
+        value["source_pins"]["security"]["harness_baseline"] = "0" * 40
+        with self.assertRaisesRegex(GovernanceError, "roadmap revision"):
+            validate_governance(value)
+
+    def test_rejects_changed_release_and_example(self) -> None:
+        value = load_json(GOVERNANCE)
+        source = README.read_text(encoding="utf-8")
+        for old in ("/0.4.0/", "==1.14.2"):
+            with self.assertRaisesRegex(GovernanceError, "version drift"):
+                validate_readme_navigation(value, source.replace(old, "9.9.9"))
+        value["product_releases"][1]["version"] = "9.9.9"
+        with self.assertRaisesRegex(GovernanceError, "release evidence"):
+            validate_governance(value)
+
+    def test_rejects_wrong_module_or_link(self) -> None:
+        value = load_json(GOVERNANCE)
+        text = (ROOT / "docs/component-roadmap.md").read_text(encoding="utf-8")
+        for old in ("agentic-llm-router==0.2.1", "agentic-llm-router/0.2.1/"):
+            with self.assertRaisesRegex(GovernanceError, "drift"):
+                validate_install_guide(value, text.replace(old, "unknown"))
 
     def test_duplicate_owner_is_rejected(self) -> None:
         value = copy.deepcopy(load_json(GOVERNANCE))

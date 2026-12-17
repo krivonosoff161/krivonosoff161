@@ -51,11 +51,11 @@ class EcosystemProfileTests(unittest.TestCase):
 
         self.assertEqual(
             security["harness_baseline"],
-            "59bbdd42a34450f372e4b54c02de21b155e008c8",
+            "79ae4e4395a016b4a7afc4693e1742ea33a53751",
         )
         self.assertEqual(
             security["canonical_roadmap_sha256"],
-            "263f0b985172579661d60de73da935a311b513213c438d210155c7310938af03",
+            "db1226a1925dcd05a53e6b0c9a6fe5fb7cd50115f9ab15fef69d3ad939bab62e",
         )
 
         for relative_path in (
@@ -63,7 +63,7 @@ class EcosystemProfileTests(unittest.TestCase):
             "docs/execution-map.md",
         ):
             text = (ROOT / relative_path).read_text(encoding="utf-8")
-            self.assertIn("Harness `59bbdd4`", text)
+            self.assertIn("Harness `79ae4e4`", text)
 
     def test_current_releases_and_historical_projection_preserve_activation_boundaries(self) -> None:
         current = (ROOT / "docs" / "current-portfolio-state.md").read_text(
@@ -77,7 +77,7 @@ class EcosystemProfileTests(unittest.TestCase):
 
         self.assertIn("`agentic-llm-router`", roadmap)
         self.assertIn("Harness 1.14.2 is published", normalized_current)
-        self.assertIn("agentic-action-authority/0.3.0/", normalized_current)
+        self.assertIn("agentic-action-authority/0.4.0/", normalized_current)
         self.assertIn("Installing either package or the optional adapter does not approve an action", normalized_current)
         self.assertIn("Neither product establishes generic containment or the truth of external content", normalized_current)
         self.assertIn("resolves exact companion versions from public PyPI", roadmap)
@@ -88,7 +88,7 @@ class EcosystemProfileTests(unittest.TestCase):
             "ai-agent-handoff==0.3.0",
             "ai-agent-handoff-harness-extension==1.0.0",
             "llm-safety-playbooks==0.1.0",
-            "agentic-llm-router==0.2.0",
+            "agentic-llm-router==0.2.1",
             "llm-cheap-filter==0.2.0",
         ):
             self.assertIn(coordinate, roadmap)
