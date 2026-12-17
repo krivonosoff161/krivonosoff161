@@ -43,7 +43,6 @@ also selects the framework SDK. Neither signs an approval.
 
 The [Harness roadmap](https://github.com/krivonosoff161/agentic-security-harness/blob/main/ecosystem/roadmap.yaml)
 owns project sequencing. The [release metadata](https://github.com/krivonosoff161/agentic-security-harness/blob/v1.14.2/pyproject.toml)
-pins the packages above. The older Security documents are retained as a digest-bound historical R4 projection.
-They are no longer the current Security roadmap.
+pins the packages above. For planned work, see the [current roadmap](https://github.com/krivonosoff161/agentic-security-harness/blob/main/docs/ecosystem-roadmap.md).
 
 Authority: `none`

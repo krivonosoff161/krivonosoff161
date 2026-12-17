@@ -40,4 +40,4 @@ Installation downloads packages. The [demo](https://github.com/krivonosoff161/ag
 
 [Install optional packages](docs/component-roadmap.md) · [Release checks and limits](docs/current-portfolio-state.md) · [Project directory](docs/portfolio.md)
 
-[Roadmap](https://github.com/krivonosoff161/agentic-security-harness/blob/main/docs/ecosystem-roadmap.md) · [Review the benchmark](https://github.com/krivonosoff161/agentic-security-harness/issues/199) · [Report a vulnerability](https://github.com/krivonosoff161/agentic-security-harness/security/policy) · [How I use coding agents](docs/ai-assisted-workflow.md)
+[Roadmap](https://github.com/krivonosoff161/agentic-security-harness/blob/main/docs/ecosystem-roadmap.md) · [Review the benchmark](https://github.com/krivonosoff161/agentic-security-harness/issues/199) · [Report a vulnerability](https://github.com/krivonosoff161/agentic-security-harness/security/policy)

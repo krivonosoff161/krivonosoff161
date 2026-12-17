@@ -11,3 +11,8 @@ __pycache__/
 *.bak
 Thumbs.db
 .DS_Store
+
+# Local contributor notes
+/AGENTS.md
+/SESSION.md
+/TASK.md

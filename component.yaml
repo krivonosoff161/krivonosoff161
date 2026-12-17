@@ -27,9 +27,7 @@
     {"path": "README.md", "role": "component-front-door"},
     {"path": "docs/component-roadmap.md", "role": "component-owned"},
     {"path": "docs/portfolio.md", "role": "component-owned"},
-    {"path": "docs/current-portfolio-state.md", "role": "current-snapshot"},
-    {"path": "docs/security-portfolio-roadmap-public.yaml", "role": "historical"},
-    {"path": "docs/security-portfolio-roadmap-public.md", "role": "historical"}
+    {"path": "docs/current-portfolio-state.md", "role": "current-snapshot"}
   ],
   "compatibility": {
     "harness_api": "not-applicable",

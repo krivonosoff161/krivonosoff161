@@ -1,143 +1,75 @@
-"""Validate the public Security Portfolio Roadmap without private-repo access."""
+"""Check the tracked public surface and its component documentation."""
 
 from __future__ import annotations
 
-import hashlib
 import json
-import re
+import subprocess
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECTION = ROOT / "docs" / "security-portfolio-roadmap-public.yaml"
-MARKDOWN = ROOT / "docs" / "security-portfolio-roadmap-public.md"
-FORBIDDEN_KEYS = {"commit", "credential", "secret", "seed", "label", "holdout"}
-ROOT_KEYS = {
-    "schema_version",
-    "roadmap_version",
-    "baseline_date",
-    "source_sha256",
-    "rendered_markdown_sha256",
-    "authority",
-    "thesis",
-    "global_invariants",
-    "repositories",
-    "status_profiles",
-    "modules",
-    "relations",
-    "phases",
-    "claims",
-    "residual_risks",
-    "owner_gates",
-}
-SECRET_VALUE = re.compile(
-    r"(?i)(?:api[_-]?key|access[_-]?token|client[_-]?secret|password|authorization)"
-    r"\s*[:=]\s*\S+|cred://|-----BEGIN [A-Z ]*PRIVATE KEY-----|"
-    r"\bsk-[A-Za-z0-9_-]{12,}"
-)
+PUBLIC_FILES = frozenset({
+    ".gitattributes",
+    ".github/workflows/roadmap.yml",
+    ".gitignore",
+    "LICENSE",
+    "README.md",
+    "component.yaml",
+    "docs/assets/agent-security.svg",
+    "docs/case-studies/agentic-security-harness.md",
+    "docs/case-studies/agentic-transfer-verification.md",
+    "docs/component-roadmap.md",
+    "docs/current-portfolio-state.md",
+    "docs/documentation-contract.md",
+    "docs/execution-map.md",
+    "docs/portfolio-governance.md",
+    "docs/portfolio-governance.yaml",
+    "docs/portfolio.md",
+    "docs/security-portfolio.md",
+    "tests/test_ecosystem_profile.py",
+    "tests/test_portfolio_governance.py",
+    "tools/validate_portfolio_governance.py",
+    "tools/validate_security_portfolio_projection.py",
+})
+COMPONENT_DOCS = [
+    {"path": "README.md", "role": "component-front-door"},
+    {"path": "docs/component-roadmap.md", "role": "component-owned"},
+    {"path": "docs/portfolio.md", "role": "component-owned"},
+    {"path": "docs/current-portfolio-state.md", "role": "current-snapshot"},
+]
 
 
-def fail(message: str) -> None:
-    raise SystemExit(message)
+def validate_inventory(paths: set[str]) -> None:
+    if paths != PUBLIC_FILES:
+        raise ValueError("unexpected public file inventory; review the staged paths")
 
 
-def assert_acyclic(items: list[dict[str, Any]], label: str) -> None:
-    graph = {item["id"]: list(item.get("depends_on", [])) for item in items}
-    visiting: set[str] = set()
-    visited: set[str] = set()
-
-    def visit(node: str) -> None:
-        if node in visiting:
-            fail(f"{label} dependency cycle at {node}")
-        if node in visited:
-            return
-        if node not in graph:
-            fail(f"unknown {label} dependency: {node}")
-        visiting.add(node)
-        for dependency in graph[node]:
-            visit(dependency)
-        visiting.remove(node)
-        visited.add(node)
-
-    for node in graph:
-        visit(node)
+def validate_component(component: dict) -> None:
+    if component.get("docs") != COMPONENT_DOCS:
+        raise ValueError("component documentation drift")
+    if component.get("evidence_refs") != [
+        "docs/component-roadmap.md", "docs/portfolio-governance.yaml"
+    ]:
+        raise ValueError("component evidence drift")
+    if component.get("authority") != "none" or component.get("visibility") != "public":
+        raise ValueError("component must be public and advisory only")
 
 
 def main() -> int:
-    try:
-        projection = json.loads(PROJECTION.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        fail(f"cannot load public projection: {exc}")
-    if projection.get("schema_version") != "SecurityPortfolioRoadmapPublic.v1":
-        fail("unsupported public projection schema")
-    if projection.get("authority") != "none":
-        fail("public projection grants authority")
-    if set(projection) != ROOT_KEYS:
-        fail("public projection root shape drift")
-    digest = projection.get("source_sha256", "")
-    if not re.fullmatch(r"[0-9a-f]{64}", digest):
-        fail("invalid private-source digest")
-    serialized = json.dumps(projection, ensure_ascii=False).lower()
-    if len(PROJECTION.read_bytes()) > 512_000 or SECRET_VALUE.search(serialized):
-        fail("public projection is oversized or contains a secret-shaped value")
-    for key in FORBIDDEN_KEYS:
-        if f'"{key}"' in serialized:
-            fail(f"forbidden public key: {key}")
-    if re.search(r"[a-z]:\\\\|/users/|/tmp/|worktree", serialized, re.IGNORECASE):
-        fail("local filesystem marker in public projection")
-    shapes = {
-        "repository": (
-            {"id", "repository", "visibility", "role", "roadmap_authority"},
-            projection["repositories"],
-        ),
-        "module": (
-            {
-                "id",
-                "owner",
-                "status",
-                "evidence_class",
-                "depends_on",
-                "delivers",
-                "next_gates",
-                "forbidden_claims",
-            },
-            projection["modules"],
-        ),
-        "relation": ({"source", "target", "type", "authority_effect"}, projection["relations"]),
-        "phase": (
-            {"id", "status", "depends_on", "modules", "exit_criteria", "criterion_status"},
-            projection["phases"],
-        ),
-        "claim": (
-            {
-                "id",
-                "module",
-                "supported_claim",
-                "evidence_class",
-                "causal_scope",
-                "forbidden_promotions",
-                "next_gate",
-            },
-            projection["claims"],
-        ),
-        "risk": ({"id", "severity", "status", "mitigated_by"}, projection["residual_risks"]),
-    }
-    for label, (expected, items) in shapes.items():
-        if any(not isinstance(item, dict) or set(item) != expected for item in items):
-            fail(f"unexpected {label} properties")
-    assert_acyclic(projection["modules"], "module")
-    assert_acyclic(projection["phases"], "phase")
-    module_ids = {item["id"] for item in projection["modules"]}
-    for relation in projection["relations"]:
-        if relation["source"] not in module_ids or relation["target"] not in module_ids:
-            fail("relation refers to an unknown module")
-        if relation["type"] in {"advises", "informs", "validates", "records_to"}:
-            if relation["authority_effect"] != "none":
-                fail("advisory relation expands authority")
-    markdown = MARKDOWN.read_bytes()
-    markdown_digest = hashlib.sha256(markdown).hexdigest()
-    if markdown_digest != projection.get("rendered_markdown_sha256"):
-        fail("public Markdown bytes do not match the renderer-bound digest")
+    index = subprocess.check_output(["git", "ls-files", "-z", "--stage"], cwd=ROOT)
+    paths = set()
+    for entry in index.split(b"\0"):
+        if not entry:
+            continue
+        metadata, raw_path = entry.split(b"\t", 1)
+        mode, _, stage = metadata.split()
+        if mode not in {b"100644", b"100755"} or stage != b"0":
+            raise ValueError("unexpected tracked file type or unresolved entry")
+        paths.add(raw_path.decode("utf-8"))
+    validate_inventory(paths)
+    if any((ROOT / path).is_symlink() or not (ROOT / path).is_file() for path in paths):
+        raise ValueError("missing or redirected file in public tree")
+    validate_component(json.loads((ROOT / "component.yaml").read_text(encoding="utf-8")))
+    print(f"Verified {len(paths)} tracked files and public component references.")
     return 0
 
 

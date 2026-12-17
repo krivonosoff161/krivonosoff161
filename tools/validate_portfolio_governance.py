@@ -11,22 +11,12 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 GOVERNANCE = ROOT / "docs" / "portfolio-governance.yaml"
-SECURITY = ROOT / "docs" / "security-portfolio-roadmap-public.yaml"
-TRADING = ROOT / "docs" / "trading-portfolio-public.yaml"
 README = ROOT / "README.md"
 COMPONENT = ROOT / "component.yaml"
 
-EXPECTED_LEGACY_SECURITY_PROJECTION_SHA256 = (
-    "d960d5a710c152c28ad9837ebd665a476d0fc99562076ff6f1c5f24e73dd0bd6"
-)
 EXPECTED_ECOSYSTEM_ROADMAP_SHA256 = (
     "db1226a1925dcd05a53e6b0c9a6fe5fb7cd50115f9ab15fef69d3ad939bab62e"
 )
-EXPECTED_TRADING_MANIFEST_SHA256 = (
-    "de9567921c2df7326f365aa16ad8add50c809c05323c171914a9b3f24d90b52e"
-)
-SHA_RE = re.compile(r"^[0-9a-f]{40}$")
-SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 SECRET_VALUE = re.compile(
     r"(?i)(?:api[_-]?key|access[_-]?token|client[_-]?secret|password|authorization)"
     r"\s*[:=]\s*\S+|cred://|-----BEGIN [A-Z ]*PRIVATE KEY-----|"
@@ -63,45 +53,50 @@ def validate_governance(value: dict[str, Any]) -> None:
         "verified_date",
         "authority",
         "portfolio_integrator",
-        "instruction_precedence",
-        "lower_level_rule",
         "document_roles",
         "repository_owners",
         "source_pins",
         "product_releases",
         "harness_extras",
-        "status_values",
-        "authority_values",
-        "projection_rules",
-        "owner_gates",
     }
     if set(value) != required:
         raise GovernanceError("governance root shape drift")
-    if value["schema_version"] != "AIPortfolioGovernance.v1":
+    if value["schema_version"] != "AIPortfolioGovernance.v2":
         raise GovernanceError("unsupported governance schema")
-    if value["governance_version"] != "2026.12.17-v12":
+    if value["governance_version"] != "2026.12.17-v13":
         raise GovernanceError("unexpected governance version")
     if value["verified_date"] != "2026-12-17" or value["authority"] != "none":
         raise GovernanceError("governance date or authority drift")
-    if value["lower_level_rule"] != "narrow_only":
-        raise GovernanceError("lower-level rules may only narrow governance")
-
     owners = value["repository_owners"]
     ids = [item["id"] for item in owners]
     roles = [item["role"] for item in owners]
     if len(ids) != len(set(ids)) or len(roles) != len(set(roles)):
         raise GovernanceError("repository ids and owner roles must be unique")
     expected_roles = {
-        "private_security_research_upstream": "agentic-runtime-guard",
-        "security_public_ecosystem_roadmap": "agentic-security-harness",
-        "action_approval_product": "agentic-action-authority",
-        "trading_portfolio": "trading-bot-v2",
-        "skeptical_trading_validation": "honest-backtest",
-        "portfolio_navigation_integration": "krivonosoff161",
+        "security_public_ecosystem_roadmap": ("agentic-security-harness", "canonical_public"),
+        "action_approval_product": ("agentic-action-authority", "owned_module_only"),
+        "portfolio_navigation_integration": ("krivonosoff161", "projection_only"),
+        "transfer_verification_module": ("agentic-transfer-verifier", "owned_module_only"),
+        "handoff_protocol_module": ("ai-agent-handoff", "owned_module_only"),
+        "provider_cost_adapter": ("llm-router", "owned_module_only"),
+        "cost_triage_adapter": ("llm-cheap-filter", "owned_module_only"),
+        "operator_guidance": ("llm-safety-playbooks", "owned_module_only"),
     }
-    by_role = {item["role"]: item["id"] for item in owners}
-    if any(by_role.get(role) != owner for role, owner in expected_roles.items()):
+    by_role = {item["role"]: (item["id"], item["authority"]) for item in owners}
+    if by_role != expected_roles or any(
+        set(item) != {"id", "role", "authority"} for item in owners
+    ):
         raise GovernanceError("canonical repository owner drift")
+    if value["portfolio_integrator"] != "krivonosoff161" or value["document_roles"] != {
+        "public_front_door": "README.md",
+        "current_portfolio_state": "docs/current-portfolio-state.md",
+        "portfolio_governance": "docs/portfolio-governance.yaml",
+        "repository_catalog": "docs/portfolio.md",
+        "security_ecosystem_source": "https://github.com/krivonosoff161/agentic-security-harness/blob/main/ecosystem/roadmap.yaml",
+        "security_profile_projection": "docs/component-roadmap.md",
+        "install_guide": "docs/component-roadmap.md",
+    }:
+        raise GovernanceError("public document roles drift")
 
     releases = value["product_releases"]
     if not isinstance(releases, list) or len(releases) != 2:
@@ -150,22 +145,12 @@ def validate_governance(value: dict[str, Any]) -> None:
     }:
         raise GovernanceError("companion package drift")
     pins = value["source_pins"]
+    if set(pins) != {"security"} or set(pins["security"]) != {
+        "canonical_repository", "canonical_roadmap_path", "harness_baseline",
+        "canonical_roadmap_sha256",
+    }:
+        raise GovernanceError("unexpected source pins")
     security = pins["security"]
-    trading = pins["trading"]
-    for item in (
-        security["harness_baseline"],
-        trading["trading_main"],
-        trading["honest_backtest_main"],
-    ):
-        if not SHA_RE.fullmatch(item):
-            raise GovernanceError("invalid merged-main pin")
-    for item in (
-        security["canonical_roadmap_sha256"],
-        security["legacy_projection_sha256"],
-        trading["canonical_manifest_sha256"],
-    ):
-        if not SHA256_RE.fullmatch(item):
-            raise GovernanceError("invalid manifest digest pin")
     if security["canonical_repository"] != (
         "https://github.com/krivonosoff161/agentic-security-harness"
     ) or security["canonical_roadmap_path"] != "ecosystem/roadmap.yaml":
@@ -174,58 +159,6 @@ def validate_governance(value: dict[str, Any]) -> None:
         raise GovernanceError("unexpected roadmap revision")
     if security["canonical_roadmap_sha256"] != EXPECTED_ECOSYSTEM_ROADMAP_SHA256:
         raise GovernanceError("Security ecosystem roadmap digest pin drift")
-    if security["legacy_projection_sha256"] != EXPECTED_LEGACY_SECURITY_PROJECTION_SHA256:
-        raise GovernanceError("legacy Security projection digest pin drift")
-    if trading["canonical_manifest_sha256"] != EXPECTED_TRADING_MANIFEST_SHA256:
-        raise GovernanceError("Trading manifest digest pin drift")
-    if trading["hash_canonicalization"] != "utf8_lf":
-        raise GovernanceError("Trading digest must be UTF-8 LF canonicalized")
-    mandatory = {"merge", "release_or_tag", "deployment", "enforcement_activation"}
-    if not mandatory <= set(value["owner_gates"]):
-        raise GovernanceError("mandatory owner gate is missing")
-
-
-def validate_trading_projection(value: dict[str, Any], governance: dict[str, Any]) -> None:
-    expected = {
-        "schema_version",
-        "projection_version",
-        "verified_date",
-        "source_owner",
-        "skeptical_validator",
-        "portfolio_integrator",
-        "source_manifest_sha256",
-        "hash_canonicalization",
-        "merged_main",
-        "status",
-        "authority",
-        "capability_summary",
-        "next_gate",
-        "non_claims",
-    }
-    if set(value) != expected:
-        raise GovernanceError("Trading projection root shape drift")
-    pins = governance["source_pins"]["trading"]
-    if value["source_owner"] != "trading-bot-v2":
-        raise GovernanceError("Trading owner drift")
-    if value["skeptical_validator"] != "honest-backtest":
-        raise GovernanceError("Trading validator owner drift")
-    if value["source_manifest_sha256"] != pins["canonical_manifest_sha256"]:
-        raise GovernanceError("Trading manifest digest mismatch")
-    if value["hash_canonicalization"] != "utf8_lf":
-        raise GovernanceError("Trading projection canonicalization drift")
-    if value["merged_main"] != {
-        "trading-bot-v2": pins["trading_main"],
-        "honest-backtest": pins["honest_backtest_main"],
-    }:
-        raise GovernanceError("Trading merged-main pins mismatch")
-    if value["authority"] != "none" or value["status"] != "current":
-        raise GovernanceError("Trading projection status or authority drift")
-    required_non_claims = {"profitability", "live_readiness", "order_authority"}
-    if not required_non_claims <= set(value["non_claims"]):
-        raise GovernanceError("Trading non-claim drift")
-    ids = [item["id"] for item in value["capability_summary"]]
-    if len(ids) != len(set(ids)):
-        raise GovernanceError("duplicate Trading capability")
 
 
 def validate_readme_navigation(governance: dict[str, Any], text: str) -> None:
@@ -321,12 +254,11 @@ def validate_public_hygiene() -> None:
     if any(name.endswith((".sqlite", ".sqlite3", ".db", ".log")) for name in tracked_names):
         raise GovernanceError("runtime database or log is present in the public tree")
     for path in [
-        ROOT / "AGENTS.md",
         ROOT / "README.md",
         ROOT / "component.yaml",
         *sorted((ROOT / "docs").rglob("*")),
     ]:
-        if not path.is_file() or path.suffix.lower() not in {".md", ".yaml", ".yml", ".json"}:
+        if not path.is_file() or path.suffix.lower() not in {".md", ".yaml", ".yml", ".json", ".svg"}:
             continue
         text = path.read_text(encoding="utf-8")
         if SECRET_VALUE.search(text):
@@ -338,13 +270,7 @@ def validate_public_hygiene() -> None:
 def validate_all() -> None:
     governance = load_json(GOVERNANCE)
     validate_governance(governance)
-    security = load_json(SECURITY)
-    if hashlib.sha256(SECURITY.read_bytes()).hexdigest() != EXPECTED_LEGACY_SECURITY_PROJECTION_SHA256:
-        raise GovernanceError("preserved legacy Security projection bytes drift")
-    if security.get("authority") != "none":
-        raise GovernanceError("legacy Security projection grants authority")
     validate_component_manifest()
-    validate_trading_projection(load_json(TRADING), governance)
     validate_readme_navigation(governance, README.read_text(encoding="utf-8"))
     validate_install_guide(
         governance, (ROOT / "docs" / "component-roadmap.md").read_text(encoding="utf-8")

@@ -5,7 +5,6 @@ import unittest
 
 from tools.validate_portfolio_governance import (
     GOVERNANCE,
-    TRADING,
     GovernanceError,
     load_json,
     validate_all,
@@ -15,7 +14,6 @@ from tools.validate_portfolio_governance import (
     README,
     ROOT,
     validate_governance,
-    validate_trading_projection,
 )
 
 
@@ -85,23 +83,29 @@ class PortfolioGovernanceTests(unittest.TestCase):
 
     def test_semantic_digest_change_is_rejected(self) -> None:
         value = copy.deepcopy(load_json(GOVERNANCE))
-        value["source_pins"]["trading"]["canonical_manifest_sha256"] = "0" * 64
+        value["source_pins"]["security"]["canonical_roadmap_sha256"] = "0" * 64
         with self.assertRaisesRegex(GovernanceError, "digest pin drift"):
             validate_governance(value)
 
-    def test_trading_main_drift_is_rejected(self) -> None:
-        governance = load_json(GOVERNANCE)
-        value = copy.deepcopy(load_json(TRADING))
-        value["merged_main"]["trading-bot-v2"] = "0" * 40
-        with self.assertRaisesRegex(GovernanceError, "merged-main pins mismatch"):
-            validate_trading_projection(value, governance)
+    def test_extra_source_is_rejected(self) -> None:
+        value = load_json(GOVERNANCE)
+        value["source_pins"]["unlisted"] = {}
+        with self.assertRaisesRegex(GovernanceError, "unexpected source"):
+            validate_governance(value)
 
-    def test_trading_authority_promotion_is_rejected(self) -> None:
-        governance = load_json(GOVERNANCE)
-        value = copy.deepcopy(load_json(TRADING))
-        value["authority"] = "live_execution"
-        with self.assertRaisesRegex(GovernanceError, "authority drift"):
-            validate_trading_projection(value, governance)
+    def test_extra_owner_is_rejected(self) -> None:
+        value = load_json(GOVERNANCE)
+        value["repository_owners"].append(
+            {"role": "unlisted", "id": "example", "authority": "none"}
+        )
+        with self.assertRaisesRegex(GovernanceError, "owner drift"):
+            validate_governance(value)
+
+    def test_extra_document_is_rejected(self) -> None:
+        value = load_json(GOVERNANCE)
+        value["document_roles"]["notes"] = "notes.md"
+        with self.assertRaisesRegex(GovernanceError, "document roles"):
+            validate_governance(value)
 
 
 if __name__ == "__main__":

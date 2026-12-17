@@ -4,6 +4,12 @@ import json
 import unittest
 from pathlib import Path
 
+from tools.validate_security_portfolio_projection import (
+    PUBLIC_FILES,
+    validate_component,
+    validate_inventory,
+)
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -39,8 +45,6 @@ class EcosystemProfileTests(unittest.TestCase):
         self.assertIn(
             "agentic-security-harness/blob/main/ecosystem/roadmap.yaml", current
         )
-        self.assertNotIn("private canonical source remains in Runtime", current)
-        self.assertNotIn("Runtime Guard owns the Security product roadmap", current)
         self.assertIn("Authority: `none`", current)
 
     def test_security_projection_is_pinned_to_merged_harness_main(self) -> None:
@@ -65,7 +69,7 @@ class EcosystemProfileTests(unittest.TestCase):
             text = (ROOT / relative_path).read_text(encoding="utf-8")
             self.assertIn("Harness `79ae4e4`", text)
 
-    def test_current_releases_and_historical_projection_preserve_activation_boundaries(self) -> None:
+    def test_current_releases_preserve_activation_boundaries(self) -> None:
         current = (ROOT / "docs" / "current-portfolio-state.md").read_text(
             encoding="utf-8"
         )
@@ -97,14 +101,17 @@ class EcosystemProfileTests(unittest.TestCase):
             catalog,
         )
 
-    def test_legacy_security_projection_is_preserved_as_history(self) -> None:
-        roadmap = (ROOT / "docs" / "component-roadmap.md").read_text(encoding="utf-8")
-        normalized = " ".join(roadmap.split())
-        legacy_yaml = ROOT / "docs" / "security-portfolio-roadmap-public.yaml"
-        legacy_markdown = ROOT / "docs" / "security-portfolio-roadmap-public.md"
+    def test_unlisted_file_is_rejected(self) -> None:
+        for path in ("notes.md", "docs/archive.yaml", "tools/local.py", ".hidden"):
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "inventory"):
+                validate_inventory(set(PUBLIC_FILES) | {path})
 
-        self.assertTrue(legacy_yaml.is_file() and legacy_markdown.is_file())
-        self.assertIn(
-            "retained as a digest-bound historical R4 projection", normalized
-        )
-        self.assertIn("no longer the current Security roadmap", normalized)
+    def test_missing_banner_is_rejected(self) -> None:
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            validate_inventory(set(PUBLIC_FILES) - {"docs/assets/agent-security.svg"})
+
+    def test_unlisted_document_is_rejected(self) -> None:
+        component = json.loads((ROOT / "component.yaml").read_text(encoding="utf-8"))
+        component["docs"].append({"path": "notes.md", "role": "historical"})
+        with self.assertRaisesRegex(ValueError, "documentation drift"):
+            validate_component(component)
