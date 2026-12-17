@@ -1,0 +1,61 @@
+{
+  "schema_version": "AIPortfolioGovernance.v2",
+  "governance_version": "2026.12.17-v13",
+  "verified_date": "2026-12-17",
+  "authority": "none",
+  "portfolio_integrator": "krivonosoff161",
+  "document_roles": {
+    "public_front_door": "README.md",
+    "current_portfolio_state": "docs/current-portfolio-state.md",
+    "portfolio_governance": "docs/portfolio-governance.yaml",
+    "repository_catalog": "docs/portfolio.md",
+    "security_ecosystem_source": "https://github.com/krivonosoff161/agentic-security-harness/blob/main/ecosystem/roadmap.yaml",
+    "security_profile_projection": "docs/component-roadmap.md",
+    "install_guide": "docs/component-roadmap.md"
+  },
+  "repository_owners": [
+    {"id": "agentic-security-harness", "role": "security_public_ecosystem_roadmap", "authority": "canonical_public"},
+    {"id": "agentic-action-authority", "role": "action_approval_product", "authority": "owned_module_only"},
+    {"id": "krivonosoff161", "role": "portfolio_navigation_integration", "authority": "projection_only"},
+    {"id": "agentic-transfer-verifier", "role": "transfer_verification_module", "authority": "owned_module_only"},
+    {"id": "ai-agent-handoff", "role": "handoff_protocol_module", "authority": "owned_module_only"},
+    {"id": "llm-router", "role": "provider_cost_adapter", "authority": "owned_module_only"},
+    {"id": "llm-cheap-filter", "role": "cost_triage_adapter", "authority": "owned_module_only"},
+    {"id": "llm-safety-playbooks", "role": "operator_guidance", "authority": "owned_module_only"}
+  ],
+  "source_pins": {
+    "security": {
+      "canonical_repository": "https://github.com/krivonosoff161/agentic-security-harness",
+      "canonical_roadmap_path": "ecosystem/roadmap.yaml",
+      "harness_baseline": "79ae4e4395a016b4a7afc4693e1742ea33a53751",
+      "canonical_roadmap_sha256": "db1226a1925dcd05a53e6b0c9a6fe5fb7cd50115f9ab15fef69d3ad939bab62e"
+    }
+  },
+  "product_releases": [
+    {
+      "repository": "agentic-security-harness",
+      "version": "1.14.2",
+      "status": "published_verified",
+      "source_sha": "add81efaad40bf4ff9643a415058b6d912ed36ea",
+      "evidence": "https://github.com/krivonosoff161/agentic-security-harness/actions/runs/39063673573",
+      "scope": "defensive_falsification_and_evidence_lab_with_guarded_writer",
+      "authority": "none"
+    },
+    {
+      "repository": "agentic-action-authority",
+      "version": "0.4.0",
+      "status": "published_verified",
+      "source_sha": "89a031422520a7539d367fbbe9fbf3fde0a36a7b",
+      "evidence": "https://github.com/krivonosoff161/agentic-action-authority/actions/runs/40201452651",
+      "scope": "exact_action_approval_product_with_optional_harness_adapter",
+      "authority": "none"
+    }
+  ],
+  "harness_extras": {
+    "transfer": ["agentic-transfer-verifier==0.2.1", "agentic-transfer-verifier-harness-extension==1.0.1"],
+    "handoff": ["ai-agent-handoff==0.3.0", "ai-agent-handoff-harness-extension==1.0.0"],
+    "playbooks": ["llm-safety-playbooks==0.1.0"],
+    "router": ["agentic-llm-router==0.2.1"],
+    "filter": ["llm-cheap-filter==0.2.0"]
+  }
+}
