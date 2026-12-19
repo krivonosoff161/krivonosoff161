@@ -5,7 +5,7 @@
   "repository": "https://github.com/krivonosoff161/krivonosoff161",
   "visibility": "public",
   "kind": "profile_projection",
-  "summary": "Installation paths, release checks and examples for Agentic Security Harness and its companion projects.",
+  "summary": "Examples and tools for auditing AI agent workflows: compare traces, check approvals and verify handoffs.",
   "package": {
     "name": null,
     "version": null,
