@@ -18,8 +18,10 @@ carry enough structure for provenance, authority, freshness, or auditability.
 Can agent-to-agent and ecosystem-to-ecosystem handoffs be verified with explicit
 contracts instead of trusted as chat?
 
-The planned project, `agentic-transfer-verifier`, explores this through local,
-synthetic tests:
+[Agentic Transfer Verifier](https://github.com/krivonosoff161/agentic-transfer-verifier)
+is available as a [separate package](../component-roadmap.md). This case study
+describes the research questions behind it, not a list of guarantees. The
+original test plan covered:
 
 - data envelope structure;
 - provenance chains;
@@ -43,5 +45,5 @@ synthetic tests:
 - not a live exploit framework;
 - not a replacement for sandboxing or access control.
 
-The intended output is a research toolkit and vocabulary for safer handoffs
-between agentic systems.
+For the distinction between packaging context and checking a transfer, see the
+[project directory](../portfolio.md).
